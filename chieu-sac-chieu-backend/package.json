@@ -1,0 +1,10 @@
+{
+  "name": "chieu-sac-chieu-server",
+  "version": "26.1.2",
+  "description": "May chu the gioi mo truc tuyen cho game Chieu Sac Chieu - Lang chieu Dinh Yen (khong phu thuoc thu vien ngoai)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "test": "node test_server.js" },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED",
+  "private": true
+}

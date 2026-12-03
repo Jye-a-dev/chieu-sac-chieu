@@ -1,0 +1,57 @@
+HƯỚNG DẪN: ĐƯA GAME LÊN NETLIFY (KÉO THẢ) VÀ BẬT MULTIPLAYER
+================================================================
+Bộ file tải từ Claude có:
+  index.html            – cả game (kéo thả lên Netlify)
+  dy-config.json        – FILE CẤU HÌNH: địa chỉ máy chủ multiplayer (đọc lúc chạy, không cần build)
+  EMLACUAANHWS/         – ảnh thay thế (poster, billboard, sản phẩm...)
+  backend/              – mã máy chủ multiplayer (KHÔNG cần cho Netlify; dùng ở Bước 1)
+  HUONG-DAN-MULTIPLAYER.txt – file này
+
+Vì sao game báo "chưa cấu hình": Netlify chỉ chứa file tĩnh, không chạy được máy chủ multiplayer.
+Bạn cần MỘT máy chủ chạy liên tục ở nơi khác (Bước 1), rồi ghi địa chỉ của nó vào dy-config.json (Bước 2).
+
+BƯỚC 1 – Triển khai máy chủ (không cần GitHub): dùng Railway CLI
+  Cần: máy tính có Node.js (https://nodejs.org, bản LTS) và một tài khoản Railway (railway.com; có thể phải trả phí/dùng credit).
+  1. Giải nén bộ file tải về. Mở Terminal (macOS) hoặc PowerShell (Windows) trong thư mục "backend".
+  2. Chạy lần lượt:
+       npm install -g @railway/cli
+       railway login
+       railway init            (đặt tên dự án, ví dụ chieu-sac-chieu)
+       railway up              (tải thư mục backend lên; chờ báo triển khai xong)
+       railway domain          (tạo địa chỉ công khai, dạng https://xxxx.up.railway.app)
+  3. Lưu dữ liệu chữ ký/lời chúc/chat: trong bảng điều khiển Railway, mở dịch vụ -> Volumes -> thêm volume, mount path /data.
+     Rồi Variables -> thêm  DATA_FILE=/data/content.json  (không có volume thì dữ liệu mất mỗi lần máy chủ khởi động lại).
+  4. Kiểm tra: mở https://xxxx.up.railway.app/health trong trình duyệt, phải thấy {"ok":true,...}. Nếu không thấy thì CHƯA xong, đừng sang Bước 2.
+  Thay thế: Render (render.com) và Fly.io (fly.io) cũng chạy được, nhưng Render cần kho Git (GitHub/GitLab) hoặc ảnh Docker; Fly.io dùng lệnh "fly launch" ngay trong thư mục backend (có Dockerfile sẵn). Hoặc một máy chủ ảo (VPS): cài Node, chạy "node server.js" với PORT và HTTPS qua nginx/caddy.
+  Yêu cầu bắt buộc: địa chỉ phải là HTTPS (Netlify chạy https nên trình duyệt chỉ cho kết nối wss://).
+
+BƯỚC 2 – Điền địa chỉ vào dy-config.json (trên máy bạn, TRƯỚC khi kéo thả lên Netlify)
+  Mở dy-config.json bằng Notepad/TextEdit và sửa dòng "ws", ví dụ:
+       {
+         "ws": "https://xxxx.up.railway.app"
+       }
+  - Dán đúng địa chỉ ở Bước 1 (không cần thêm /ws; game tự đổi thành wss://.../ws).
+  - Giữ dấu ngoặc kép, không thêm dấu phẩy thừa. Lưu file.
+  - File phải nằm CẠNH index.html, ngay thư mục gốc.
+
+BƯỚC 3 – Kéo thả lên Netlify
+  Kéo thư mục game (chứa index.html và dy-config.json) vào Netlify như bạn vẫn làm.
+  Có thể xóa thư mục backend khỏi bản đưa lên Netlify cho gọn (không bắt buộc).
+
+BƯỚC 4 – Kiểm tra
+  a) Mở https://TEN-SITE.netlify.app/dy-config.json – phải thấy địa chỉ máy chủ bạn vừa điền (nếu thấy trống hoặc lỗi 404 là bạn chưa kéo thả đúng thư mục/phiên bản).
+  b) Mở game: màn hình đầu hiện "✔ Đã kết nối" và nút PLAY sáng. Các thông báo khác:
+       "Chưa điền địa chỉ máy chủ..."            -> dy-config.json còn trống.
+       "Địa chỉ ... không hợp lệ"                  -> sai cách ghi địa chỉ.
+       "Không kết nối được tới máy chủ (...)"      -> máy chủ tắt/ngủ, sai địa chỉ, hoặc bị chặn bởi ALLOWED_ORIGINS.
+  c) Trình duyệt có thể giữ bản cũ: tải lại cứng (Ctrl+Shift+R, hoặc Cmd+Shift+R).
+
+BƯỚC 5 – Thử hai thiết bị, hai mạng khác nhau
+  Điện thoại (4G) và máy tính (Wi-Fi) cùng mở link Netlify, nhập biệt danh khác nhau, bấm PLAY.
+  Huy hiệu góc phải phải ghi "ĐANG CÓ 2 NGƯỜI THAM QUAN"; đi gần nhau sẽ thấy nhân vật của nhau di chuyển.
+  Số liệu máy chủ: https://xxxx.up.railway.app/stats
+
+BẢO MẬT / GIỚI HẠN
+  - Chỉ cho tên miền Netlify của bạn kết nối: đặt biến ALLOWED_ORIGINS=https://TEN-SITE.netlify.app trên dịch vụ máy chủ (tùy chọn).
+  - Mỗi lần Claude phát hành bản game mới, tải bộ file mới về thì dy-config.json trở lại trống: hãy điền lại địa chỉ (hoặc chép dy-config.json cũ của bạn đè lên).
+  - Tôi chưa triển khai máy chủ nào cho bạn và không đặt địa chỉ nào sẵn; hướng dẫn trên chưa được chạy thử với Railway thật.
